@@ -25,14 +25,14 @@ describe('картка класу',()=>{
     fireEvent.click(screen.getByRole('button',{name:'+ Новий учень'}));
     await waitFor(()=>expect(screen.getByLabelText('Клас').value).toBe('1'));
   });
-  it('прибирання з класу змінює наявну картку без видалення чи дублювання',async()=>{
-    setup();api.patch.mockResolvedValue({data:{...pupil,schoolClass:null}});
+  it('переведення до іншого класу зберігає наявну картку',async()=>{
+    setup();api.patch.mockResolvedValue({data:{...pupil,schoolClass:{id:'2',name:'8-А'}}});
     await screen.findByText('Тестовий Учень');
     fireEvent.click(screen.getByRole('button',{name:'Змінити клас'}));
-    fireEvent.change(screen.getByLabelText('Новий клас'),{target:{value:''}});
+    fireEvent.change(screen.getByLabelText('Новий клас'),{target:{value:'2'}});
     await waitFor(()=>expect(screen.getByRole('button',{name:'Підтвердити'}).disabled).toBe(false));
     fireEvent.click(screen.getByRole('button',{name:'Підтвердити'}));
-    await waitFor(()=>expect(api.patch).toHaveBeenCalledWith('/api/v1/readers/4',{classId:null,version:'1'}));
+    await waitFor(()=>expect(api.patch).toHaveBeenCalledWith('/api/v1/readers/4',{classId:'2',version:'1'}));
     expect(api.post).not.toHaveBeenCalled();
   });
 });

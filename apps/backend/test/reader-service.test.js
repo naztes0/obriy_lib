@@ -167,6 +167,24 @@ test('employee cannot have a class or ticket expiration date', async () => {
   );
 });
 
+test('student requires a class on creation and cannot be removed from it', async () => {
+  const service = new ReaderService({
+    findById: async () => reader(),
+  });
+  const newStudent = {
+    fullName: 'Іваненко Іван', category: 'student', phone: '+380501234567',
+    ticketType: 'existing', ticketNumber: 'T-11', ticketExpiresOn: '2027-06-30',
+  };
+  await assert.rejects(
+    service.createReader(newStudent, librarian),
+    (error) => error.code === 'VALIDATION_ERROR' && Boolean(error.details.fields.classId),
+  );
+  await assert.rejects(
+    service.updateReader('10', { classId: null, version: '1' }, librarian),
+    (error) => error.code === 'VALIDATION_ERROR' && Boolean(error.details.fields.classId),
+  );
+});
+
 test('reader creation requires confirmation when a namesake exists', async () => {
   const match = { id: '8', fullName: 'Іваненко Іван', ticketNumber: 'T-8' };
   const service = new ReaderService({

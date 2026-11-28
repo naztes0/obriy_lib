@@ -11,7 +11,7 @@ function MembershipModal({ reader: initialReader, schoolClass, classes, onClose,
   const reader = fresh.data ?? initialReader;
   const [target, setTarget] = useState(schoolClass.id);
   const action = useCallback(() => api.patch(`/api/v1/readers/${reader.id}`, {
-    classId: target || null, version: reader.version,
+    classId: target, version: reader.version,
   }), [reader, target]);
   const { submit, busy, error } = useSubmit(action);
   return (
@@ -20,16 +20,15 @@ function MembershipModal({ reader: initialReader, schoolClass, classes, onClose,
         <p><strong>{reader.fullName}</strong> · квиток {reader.ticketNumber}</p>
         <p>Поточний клас: {reader.schoolClass?.name ?? 'Не зазначено'}. Картка, видачі та історичні назви класів у видачах зберігаються.</p>
         <ErrorBox error={error ?? fresh.error} onRetry={fresh.reload} />
-        <Field label="Новий клас">
-          {(id) => <select id={id} value={target} onChange={(e) => setTarget(e.target.value)}>
-            <option value="">Без класу</option>
+        <Field label="Новий клас" required>
+          {(id) => <select id={id} value={target} onChange={(e) => setTarget(e.target.value)} required>
+            <option value="">Оберіть клас</option>
             {classes.filter((c) => c.isActive).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>}
         </Field>
-        {!target && <Notice kind="info">Учня буде прибрано лише зі списку класу. Його читацьку картку не буде видалено.</Notice>}
         <div className="modal__foot">
           <Button onClick={onClose}>Скасувати</Button>
-          <Button type="submit" variant="primary" busy={busy} disabled={fresh.loading || Boolean(fresh.error) || target === (reader.schoolClass?.id ?? '')}>Підтвердити</Button>
+          <Button type="submit" variant="primary" busy={busy} disabled={!target || fresh.loading || Boolean(fresh.error) || target === (reader.schoolClass?.id ?? '')}>Підтвердити</Button>
         </div>
       </form>
     </Modal>

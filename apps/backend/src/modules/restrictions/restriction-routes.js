@@ -3,7 +3,7 @@ import { sendData } from '../../http/response.js';
 import { requireAuthentication, requireRole } from '../auth/auth-guard.js';
 
 export function registerRestrictionRoutes(router, { authService, restrictionService }) {
-  router.get('/api/v1/restrictions', requireAuthentication(authService, async ({ searchParams, response, requestId }) => {
+  router.get('/api/v1/restrictions', requireRole(authService, ['manager'], async ({ searchParams, response, requestId }) => {
     const result = await restrictionService.listActive(searchParams);
     sendData(response, 200, result.data, requestId, result.meta);
   }));

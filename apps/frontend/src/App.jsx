@@ -43,7 +43,7 @@ export default function App() {
         <Route path="/loans/batch" element={<BatchIssuePage />} />
         <Route path="/loans/:loanId" element={<LoanDetailPage />} />
         <Route path="/reports" element={<ReportsPage />} />
-        <Route path="/restrictions" element={<RestrictionsPage />} />
+        <Route path="/restrictions" element={<RequireAuth managerOnly><RestrictionsPage /></RequireAuth>} />
         <Route path="/staff" element={<RequireAuth managerOnly><StaffPage /></RequireAuth>} />
         <Route path="/help" element={<HelpPage />} />
         <Route path="/classes" element={<RequireAuth managerOnly><ClassesPage /></RequireAuth>} />

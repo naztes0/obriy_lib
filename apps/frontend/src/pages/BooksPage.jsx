@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useMemo, useState } from 'react';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import api from '../api/client.js';
 import { Button, Empty, ErrorBox, Field, PageHeader, Pagination, Spinner, Badge } from '../components/ui.jsx';
 import { useAsync, useDebounced } from '../lib/hooks.js';
@@ -7,8 +7,15 @@ import BookFormModal from './BookFormModal.jsx';
 
 export default function BooksPage() {
   const navigate = useNavigate();
-  const [filters, setFilters] = useState({ title: '', author: '', publisher: '', archived: 'active' });
-  const [page, setPage] = useState(1);
+  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const filters = useMemo(() => ({
+    title: searchParams.get('title') ?? '',
+    author: searchParams.get('author') ?? '',
+    publisher: searchParams.get('publisher') ?? '',
+    archived: searchParams.get('archived') ?? 'active',
+  }), [searchParams]);
+  const page = Math.max(1, Number.parseInt(searchParams.get('page') ?? '1', 10) || 1);
   const [creating, setCreating] = useState(false);
   const debounced = useDebounced(filters);
 
@@ -18,9 +25,22 @@ export default function BooksPage() {
   );
 
   const set = (name) => (e) => {
-    setPage(1);
-    setFilters((f) => ({ ...f, [name]: e.target.value }));
+    const value = e.target.value;
+    setSearchParams((previous) => {
+      const next = new URLSearchParams(previous);
+      if (value) next.set(name, value);
+      else next.delete(name);
+      next.delete('page');
+      return next;
+    }, { replace: true });
   };
+  const setPage = (nextPage) => setSearchParams((previous) => {
+    const next = new URLSearchParams(previous);
+    if (nextPage > 1) next.set('page', String(nextPage));
+    else next.delete('page');
+    return next;
+  }, { replace: true });
+  const returnTo = location.pathname + location.search;
 
   return (
     <>
@@ -53,7 +73,7 @@ export default function BooksPage() {
             {(data ?? []).map((book) => (
               <tr key={book.id} className={book.isArchived ? 'row-muted' : ''}>
                 <td>
-                  <Link to={`/books/${book.id}`}>{book.title}</Link>{' '}
+                  <Link to={`/books/${book.id}`} state={{ returnTo }}>{book.title}</Link>{' '}
                   {book.isTextbook && <Badge kind="info">Підручник</Badge>}{' '}
                   {book.isArchived && <Badge>Архів</Badge>}
                 </td>
@@ -72,7 +92,7 @@ export default function BooksPage() {
           onClose={() => setCreating(false)}
           onSaved={(book) => {
             setCreating(false);
-            navigate(`/books/${book.id}`);
+            navigate(`/books/${book.id}`, { state: { returnTo } });
           }}
         />
       )}

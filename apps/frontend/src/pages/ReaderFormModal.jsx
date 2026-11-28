@@ -107,10 +107,10 @@ export default function ReaderFormModal({ reader, initialClassId = '', onClose, 
         </div>
         {student && (
           <div className="grid2">
-            <Field label="Клас" error={fields.classId} hint="Необов’язково. Учень без класу може отримувати окремі книги.">
+            <Field label="Клас" required error={fields.classId} hint="Оберіть клас учня зі списку.">
               {(id) => (
-                <select id={id} value={form.classId} onChange={set('classId')}>
-                  <option value="">Не зазначено</option>
+                <select id={id} value={form.classId} onChange={set('classId')} required>
+                  <option value="">Оберіть клас</option>
                   {(classes ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
               )}

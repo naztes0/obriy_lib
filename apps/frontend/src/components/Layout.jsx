@@ -15,7 +15,7 @@ const navigation = [
   { to: '/readers', label: 'Читачі', icon: Users },
   { to: '/loans', label: 'Видачі', icon: ArrowLeftRight },
   { to: '/reports', label: 'Звіти', icon: BarChart3 },
-  { to: '/restrictions', label: 'Блокування', icon: ShieldAlert },
+  { to: '/restrictions', label: 'Блокування', icon: ShieldAlert, managerOnly: true },
   { to: '/classes', label: 'Класи', icon: School, managerOnly: true },
   { to: '/staff', label: 'Працівники', icon: UserCog, managerOnly: true },
 ];

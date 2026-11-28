@@ -75,8 +75,22 @@ function OwnPasswordModal({ onClose, onDone }) {
   );
 }
 
+function OwnProfileModal({ displayName, onClose, onDone }) {
+  const [name, setName] = useState(displayName);
+  const action = useCallback(() => api.patch('/api/v1/staff/me', { displayName: name }), [name]);
+  const { submit, busy, error } = useSubmit(action);
+  return (
+    <FormModal title="Змінити моє ім’я" onClose={onClose} onDone={onDone} submit={submit} busy={busy} error={error}
+      canSubmit={name.trim() && name.trim() !== displayName}>
+      <Field label="Ім’я для відображення" required error={error?.fields?.displayName}>
+        {(id) => <input id={id} value={name} onChange={(e) => setName(e.target.value)} required minLength={1} maxLength={200} autoFocus />}
+      </Field>
+    </FormModal>
+  );
+}
+
 export default function StaffPage() {
-  const { staff: me } = useAuth();
+  const { staff: me, refreshStaff } = useAuth();
   const { data, error, loading, reload } = useAsync(() => api.get('/api/v1/staff'), []);
   const [modal, setModal] = useState(null);
   const [flash, setFlash] = useState('');
@@ -101,6 +115,7 @@ export default function StaffPage() {
         title="Працівники"
         actions={
           <>
+            <Button onClick={() => setModal({ type: 'ownProfile' })}>Змінити моє ім’я</Button>
             <Button onClick={() => setModal({ type: 'ownPassword' })}>Змінити мій пароль</Button>
             <Button variant="primary" onClick={() => setModal({ type: 'create' })}>+ Новий бібліотекар</Button>
           </>
@@ -134,6 +149,10 @@ export default function StaffPage() {
       )}
       {modal?.type === 'create' && <CreateModal onClose={close} onDone={done('Бібліотекара створено.')} />}
       {modal?.type === 'reset' && <ResetPasswordModal account={modal.account} onClose={close} onDone={done('Пароль змінено.')} />}
+      {modal?.type === 'ownProfile' && <OwnProfileModal displayName={me.displayName} onClose={close} onDone={() => {
+        done('Ім’я змінено.')();
+        refreshStaff().catch(setActionError);
+      }} />}
       {modal?.type === 'ownPassword' && <OwnPasswordModal onClose={close} onDone={done('Ваш пароль змінено.')} />}
     </>
   );

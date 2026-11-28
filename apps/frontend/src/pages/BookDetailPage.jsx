@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import api from '../api/client.js';
 import { useAuth } from '../auth/AuthContext.jsx';
 import ActionModal from '../components/ActionModal.jsx';
@@ -43,7 +43,7 @@ function AddCopyModal({ bookId, onClose, onDone }) {
         <ErrorBox error={error?.code === 'VALIDATION_ERROR' ? null : error} />
         <Field label="Інвентарний номер" required error={fields.inventoryNumber}
           hint="З маркування примірника. 1–32 символи: літери, цифри, дефіс, коса риска.">
-          {(id) => <input id={id} required minLength={1} maxLength={64} value={inventoryNumber} onChange={(e) => setInventoryNumber(e.target.value)} autoFocus />}
+          {(id) => <input id={id} required minLength={1} maxLength={32} value={inventoryNumber} onChange={(e) => setInventoryNumber(e.target.value)} autoFocus />}
         </Field>
         <Field label="Фізичний стан" required error={fields.condition}>
           {(id) => (
@@ -71,6 +71,7 @@ function AddCopyModal({ bookId, onClose, onDone }) {
 export default function BookDetailPage() {
   const { bookId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const { isManager } = useAuth();
   const { data: book, error, loading, reload } = useAsync(() => api.get(`/api/v1/books/${bookId}`), [bookId]);
   const [modal, setModal] = useState(null);
@@ -99,7 +100,7 @@ export default function BookDetailPage() {
 
   return (
     <>
-      <div className="crumbs"><Link to="/books">← Каталог</Link></div>
+      <div className="crumbs"><Link to={location.state?.returnTo?.split('?')[0] === '/books' ? location.state.returnTo : '/books'}>← Каталог</Link></div>
       <PageHeader
         title={book.title}
         actions={

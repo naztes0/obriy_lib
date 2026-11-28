@@ -41,9 +41,15 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
+  const refreshStaff = useCallback(async () => {
+    const { data } = await api.get('/api/v1/auth/session');
+    setStaff(data.staff);
+    return data.staff;
+  }, []);
+
   const value = useMemo(
-    () => ({ staff, loading, login, logout, isManager: staff?.role === 'manager' }),
-    [staff, loading, login, logout],
+    () => ({ staff, loading, login, logout, refreshStaff, isManager: staff?.role === 'manager' }),
+    [staff, loading, login, logout, refreshStaff],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

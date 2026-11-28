@@ -107,8 +107,11 @@ function validateValues(values, { creating }) {
   }
 
   if (values.category === 'student') {
-    result.classId = values.classId == null || values.classId === ''
-      ? null : readId(values.classId, 'classId', errors);
+    if (values.classId == null || values.classId === '') {
+      errors.classId = 'Оберіть клас учня.';
+    } else {
+      result.classId = readId(values.classId, 'classId', errors);
+    }
     if (!isValidDate(values.ticketExpiresOn)) {
       errors.ticketExpiresOn = 'Вкажіть коректну дату у форматі YYYY-MM-DD.';
     } else {
