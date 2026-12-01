@@ -25,9 +25,16 @@ export default function IssueLoanModal({ copy: initialCopy, bookId, bookTitle, i
   defaultDate.setUTCDate(defaultDate.getUTCDate() + 30);
   const requestedDue = (isTextbook && dueDate) || defaultDate.toISOString().slice(0, 10);
   const actualDue = reader?.category === 'student' && reader.ticketExpiresOn < requestedDue ? reader.ticketExpiresOn : requestedDue;
-  const readerUnavailable = reader && (reader.isArchived || reader.isBlocked ||
-    (reader.category === 'student' && reader.ticketExpiresOn < today) ||
-    (reader.employmentEndedOn && reader.employmentEndedOn <= today));
+  const readerUnavailableReason = reader?.isArchived
+    ? 'Картку читача архівовано.'
+    : reader?.isBlocked
+      ? 'Читача заблоковано.'
+      : reader?.category === 'student' && reader.ticketExpiresOn < today
+        ? 'Строк учнівського квитка завершився.'
+        : reader?.category === 'employee' && reader.employmentEndedOn && reader.employmentEndedOn <= today
+          ? 'Працівник завершив роботу в ліцеї.'
+          : null;
+  const readerUnavailable = Boolean(readerUnavailableReason);
   const ready = reader && !readerUnavailable && copy.isAvailable && confirmed && ['good', 'worn'].includes(copy.condition) && actualDue >= today;
 
   async function refresh() {
@@ -66,7 +73,7 @@ export default function IssueLoanModal({ copy: initialCopy, bookId, bookTitle, i
             Клас: {reader.schoolClass?.name ?? 'Не зазначено'} · квиток до {formatDate(reader.ticketExpiresOn)}<br />
             <Link to={`/readers/${reader.id}`} target="_blank" rel="noreferrer">Відкрити картку читача</Link>
           </div>}
-          {readerUnavailable && <Notice kind="error">Нову видачу заборонено: перевірте архів, блокування, строк квитка або завершення роботи читача.</Notice>}
+          {readerUnavailable && <Notice kind="error">Нову видачу заборонено. {readerUnavailableReason}</Notice>}
           {!copy.isAvailable && <Notice kind="warn">Примірник недоступний. Оновіть його стан або оберіть інший у картці видання.</Notice>}
           {isTextbook && !review && <Field label="Повернути підручник до" error={error?.fields?.dueDate} hint="Без дати — 30 календарних днів. Для навчальної видачі оберіть кінець навчального року.">
             {(id) => <input id={id} type="date" min={today} value={dueDate} onChange={(e) => setDueDate(e.target.value)} />}

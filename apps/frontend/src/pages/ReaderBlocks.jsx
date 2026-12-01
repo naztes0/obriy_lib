@@ -58,7 +58,7 @@ export default function ReaderBlocks({ readerId, currentLoans, onChanged, hideCr
     <div className="card">
       <div className="page-head">
         <h2>Блокування</h2>
-        {isManager && !hideCreate && <Button small variant="danger" onClick={() => setModal({ type: 'create' })}>Заблокувати</Button>}
+        {!hideCreate && <Button small variant="danger" onClick={() => setModal({ type: 'create' })}>Заблокувати</Button>}
       </div>
       <ErrorBox error={error} onRetry={reload} />
       {loading && !blocks && <Spinner />}

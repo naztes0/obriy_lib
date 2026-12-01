@@ -10,6 +10,7 @@
     "db:bootstrap": "node --env-file=../../.env scripts/bootstrap-manager.js",
     "db:import:validate": "node --env-file=../../.env scripts/import-data.js --validate-only",
     "db:import": "node --env-file=../../.env scripts/import-data.js",
+    "test:integration": "node --test test/loan-issue.integration.test.js",
     "test": "node --test"
   },
   "dependencies": {

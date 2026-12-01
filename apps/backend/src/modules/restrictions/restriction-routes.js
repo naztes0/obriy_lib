@@ -17,7 +17,7 @@ export function registerRestrictionRoutes(router, { authService, restrictionServ
 
   router.post(
     '/api/v1/readers/:readerId/blocks',
-    requireRole(authService, ['manager'], async ({ request, response, requestId, params, actor }) => {
+    requireRole(authService, ['manager', 'librarian'], async ({ request, response, requestId, params, actor }) => {
       const block = await restrictionService.confirmBlock(
         params.readerId,
         await readJsonBody(request),

@@ -615,17 +615,17 @@ test('loan issue route passes JSON, actor and idempotency key', async () => {
   assert.deepEqual(received, { input, actor, key: 'issue-request-http-1' });
 });
 
-test('manager block route passes JSON, actor and idempotency key', async () => {
-  const actor = { id: '1', role: 'manager' };
+test('librarian and manager can confirm a reader block', async () => {
+  let actor = { id: '1', role: 'manager' };
   const authService = {
     authenticateToken: async () => actor,
     login: async () => {},
     logout: async () => {},
   };
-  let received;
+  const received = [];
   const restrictionService = {
     confirmBlock: async (readerId, input, requestActor, key) => {
-      received = { readerId, input, actor: requestActor, key };
+      received.push({ readerId, input, actor: requestActor, key });
       return { id: '7', readerId, status: 'active' };
     },
   };
@@ -645,23 +645,27 @@ test('manager block route passes JSON, actor and idempotency key', async () => {
   );
   const input = { sourceLoanId: '20', reasonCode: 'overdue' };
 
-  const response = await fetch(`${baseUrl}/api/v1/readers/4/blocks`, {
-    method: 'POST',
-    headers: {
-      Cookie: 'obriy_session=test-session',
-      'Content-Type': 'application/json',
-      'Idempotency-Key': 'block-reader-http-1',
-    },
-    body: JSON.stringify(input),
-  });
+  for (const role of ['manager', 'librarian']) {
+    actor = { id: role === 'manager' ? '1' : '2', role };
+    const response = await fetch(`${baseUrl}/api/v1/readers/4/blocks`, {
+      method: 'POST',
+      headers: {
+        Cookie: 'obriy_session=test-session',
+        'Content-Type': 'application/json',
+        'Idempotency-Key': `block-reader-http-${role}`,
+      },
+      body: JSON.stringify(input),
+    });
 
-  assert.equal(response.status, 201);
-  assert.deepEqual(received, {
-    readerId: '4',
-    input,
-    actor,
-    key: 'block-reader-http-1',
-  });
+    assert.equal(response.status, 201);
+    assert.deepEqual(received.at(-1), {
+      readerId: '4',
+      input,
+      actor,
+      key: `block-reader-http-${role}`,
+    });
+  }
+  assert.equal(received.length, 2);
 });
 
 test('reader block annulment is forbidden for a librarian', async () => {
