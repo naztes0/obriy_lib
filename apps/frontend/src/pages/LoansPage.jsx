@@ -35,7 +35,7 @@ export default function LoansPage() {
   return (
     <>
       <PageHeader title="Видачі та повернення" actions={<Link className="btn btn--primary" to="/loans/batch">Масова видача класу</Link>} />
-      <p className="field__hint">Нову видачу оформлюють з картки книги (кнопка «Видати» біля примірника).</p>
+      <p className="field__hint">Нову видачу оформлюють з картки видання (кнопка «Видати» біля примірника).</p>
       {flash && <Notice kind="ok">{flash}</Notice>}
       <div className="tabs" role="tablist">
         {TABS.map((t) => (
@@ -46,7 +46,7 @@ export default function LoansPage() {
       <ErrorBox error={error} onRetry={reload} />
       {loading && !data ? <Spinner /> : data?.length === 0 ? <Empty>Записів немає.</Empty> : (
         <table>
-          <thead><tr><th>Книга / примірник</th><th>Читач</th><th>Видано</th><th>Строк</th><th>Статус</th><th>Дії</th></tr></thead>
+          <thead><tr><th>Видання / примірник</th><th>Читач</th><th>Видано</th><th>Строк</th><th>Статус</th><th>Дії</th></tr></thead>
           <tbody>
             {(data ?? []).map((row) => {
               const loanId = row.id ?? row.loanId;

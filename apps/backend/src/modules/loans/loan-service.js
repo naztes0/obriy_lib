@@ -63,7 +63,7 @@ const ISSUE_ERRORS = {
     'Заблокованому читачеві не можна видавати нові примірники.',
   ],
   copy_not_found: [404, 'COPY_NOT_FOUND', 'Примірник не знайдено.'],
-  book_archived: [422, 'BOOK_ARCHIVED', 'Архівну книгу не можна видати.'],
+  book_archived: [422, 'BOOK_ARCHIVED', 'Примірник архівного видання не можна видати.'],
   copy_archived: [422, 'COPY_ARCHIVED', 'Архівний примірник не можна видати.'],
   copy_lost: [422, 'COPY_LOST', 'Втрачений примірник не можна видати.'],
   copy_temporarily_unavailable: [

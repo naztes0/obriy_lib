@@ -139,7 +139,7 @@ export default function Layout() {
       <main className="workspace">
         <div className="workspace__utility">
           <button type="button" className="utility-search" onClick={() => setCommandOpen(true)}>
-            <Search size={16} /><span>Знайти читача, книгу або розділ…</span><kbd>Ctrl K</kbd>
+            <Search size={16} /><span>Знайти читача, видання або розділ…</span><kbd>Ctrl K</kbd>
           </button>
           <button type="button" className="utility-theme" onClick={() => setTheme((value) => value === 'dark' ? 'light' : 'dark')} aria-label={theme === 'dark' ? 'Увімкнути світлу тему' : 'Увімкнути темну тему'}>{theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}</button>
           <div className="utility-user"><span>{staff.displayName}</span><b>{staff.displayName?.trim()?.[0]?.toUpperCase() ?? 'Б'}</b></div>
@@ -153,7 +153,7 @@ export default function Layout() {
       {commandOpen && (
         <div className="command-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setCommandOpen(false)}>
           <div className="command-menu" role="dialog" aria-modal="true" aria-label="Швидкий перехід">
-            <div className="command-menu__input"><Search size={19} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Читач, книга або розділ…" autoFocus /><kbd>Esc</kbd></div>
+            <div className="command-menu__input"><Search size={19} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Читач, видання або розділ…" autoFocus /><kbd>Esc</kbd></div>
             <div className="command-menu__label">{query.trim().length >= 2 ? 'Результати пошуку' : 'Перейти до'}</div>
             <div className="command-menu__results">
               {globalResults.readers.map((reader) => (

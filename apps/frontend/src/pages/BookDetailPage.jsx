@@ -117,7 +117,7 @@ export default function BookDetailPage() {
       />
       {flash && <Notice kind="ok">{flash}</Notice>}
       <ErrorBox error={error} onRetry={reload} />
-      {book.isArchived && <Notice kind="warn">Книга в архіві: нові видачі та редагування недоступні. Відновлення — завідувач.</Notice>}
+      {book.isArchived && <Notice kind="warn">Видання в архіві: нові видачі та редагування недоступні. Відновлення — завідувач.</Notice>}
 
       <div className="card">
         <dl className="kv">
@@ -172,7 +172,7 @@ export default function BookDetailPage() {
                     }}>
                   {copy.isArchived && (
                     <>
-                      <Button small onClick={() => setModal({ type: 'restoreCopy', copy })} disabled={!isManager || book.isArchived} title={book.isArchived ? 'Спочатку відновіть книгу' : undefined}>Відновити</Button>
+                      <Button small onClick={() => setModal({ type: 'restoreCopy', copy })} disabled={!isManager || book.isArchived} title={book.isArchived ? 'Спочатку відновіть видання' : undefined}>Відновити</Button>
                       <div className="copy-actions-menu__danger">
                         <Button small variant="danger" onClick={() => setModal({ type: 'deleteCopy', copy })}>Видалити</Button>
                       </div>
@@ -327,8 +327,8 @@ export default function BookDetailPage() {
       )}
       {modal?.type === 'archiveBook' && (
         <ActionModal
-          title="Архівувати книгу"
-          description="Книга й усі її примірники стануть недоступними для видачі. Архівація можлива лише за відсутності незавершених видач."
+          title="Архівувати видання"
+          description="Видання й усі його примірники стануть недоступними для видачі. Архівація можлива лише за відсутності незавершених видач."
           required={false}
           label="Причина (необов’язково)"
           danger
@@ -337,13 +337,13 @@ export default function BookDetailPage() {
             api.post(`/api/v1/books/${book.id}/archive`, { version: book.version, confirmArchive: true, reason: reason || null }, key)
           }
           onClose={close}
-          onDone={done('Книгу архівовано.')}
+          onDone={done('Видання архівовано.')}
         />
       )}
       {modal?.type === 'deleteBook' && (
         <ActionModal
-          title="Видалити книгу остаточно"
-          description="Незворотно. Можливо лише для книги без примірників і без історії; інакше використайте архівацію."
+          title="Видалити видання остаточно"
+          description="Незворотно. Можливо лише для видання без примірників і без історії; інакше використайте архівацію."
           required={false}
           label="Коментар"
           danger
@@ -355,14 +355,14 @@ export default function BookDetailPage() {
       )}
       {modal?.type === 'restoreBook' && (
         <ActionModal
-          title="Відновити книгу"
+          title="Відновити видання"
           description="Примірники автоматично не відновлюються — їх потрібно відновлювати окремо."
           required={false}
           label="Коментар"
           submitLabel="Відновити"
           run={(key) => api.post(`/api/v1/books/${book.id}/restore`, { version: book.version, confirmRestore: true }, key)}
           onClose={close}
-          onDone={done('Книгу відновлено.')}
+          onDone={done('Видання відновлено.')}
         />
       )}
     </>

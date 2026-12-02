@@ -72,10 +72,10 @@ export class CopyService {
     try {
       const result = await this.repository.createCopy({ ...values, bookId, actorId: actor.id });
       if (result.status === 'book_not_found') {
-        throw new AppError(404, 'BOOK_NOT_FOUND', 'Книгу не знайдено.');
+        throw new AppError(404, 'BOOK_NOT_FOUND', 'Видання не знайдено.');
       }
       if (result.status === 'book_archived') {
-        throw new AppError(422, 'BOOK_ARCHIVED', 'До архівної книги не можна додати примірник.');
+        throw new AppError(422, 'BOOK_ARCHIVED', 'До архівного видання не можна додати примірник.');
       }
       return await this.getCopy(result.copyId);
     } catch (error) {

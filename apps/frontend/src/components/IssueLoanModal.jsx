@@ -62,7 +62,7 @@ export default function IssueLoanModal({ copy: initialCopy, bookId, bookTitle, i
       }}>
         <p><strong>{bookTitle}</strong>, інв. № <strong>{copy.inventoryNumber}</strong></p>
         <ErrorBox error={error ?? refreshError} onRetry={error?.isUnconfirmed ? undefined : refresh} />
-        {error?.isUnconfirmed && <Notice kind="warn">Перевірте незавершену операцію в повідомленні над сторінкою. Не оформлюйте нову передачу до встановлення результату.</Notice>}
+        {error?.isUnconfirmed && <Notice kind="warn">Перевірте незавершену операцію в повідомленні над сторінкою. Не оформлюйте нову видачу до встановлення результату.</Notice>}
         <fieldset disabled={busy || error?.isUnconfirmed} style={{ border: 0, padding: 0, margin: 0 }}>
           {!review && <>
             <Field label="Читач" required error={error?.fields?.readerId}>{() => <ReaderPicker value={reader} onChange={setReader} />}</Field>
@@ -70,12 +70,13 @@ export default function IssueLoanModal({ copy: initialCopy, bookId, bookTitle, i
           </>}
           {reader && <div className="card">
             <strong>{reader.fullName}</strong> · квиток {reader.ticketNumber}<br />
-            Клас: {reader.schoolClass?.name ?? 'Не зазначено'} · квиток до {formatDate(reader.ticketExpiresOn)}<br />
+            {reader.category === 'student' && <>Клас: {reader.schoolClass?.name ?? 'Не зазначено'} · квиток до {formatDate(reader.ticketExpiresOn)}<br /></>}
+            {reader.category === 'employee' && reader.employmentEndedOn && <>Робота в ліцеї до {formatDate(reader.employmentEndedOn)}<br /></>}
             <Link to={`/readers/${reader.id}`} target="_blank" rel="noreferrer">Відкрити картку читача</Link>
           </div>}
           {readerUnavailable && <Notice kind="error">Нову видачу заборонено. {readerUnavailableReason}</Notice>}
           {!copy.isAvailable && <Notice kind="warn">Примірник недоступний. Оновіть його стан або оберіть інший у картці видання.</Notice>}
-          {isTextbook && !review && <Field label="Повернути підручник до" error={error?.fields?.dueDate} hint="Без дати — 30 календарних днів. Для навчальної видачі оберіть кінець навчального року.">
+          {isTextbook && !review && <Field label="Повернути примірник підручника до" error={error?.fields?.dueDate} hint="Без дати — 30 календарних днів. Для навчальної видачі оберіть кінець навчального року.">
             {(id) => <input id={id} type="date" min={today} value={dueDate} onChange={(e) => setDueDate(e.target.value)} />}
           </Field>}
           {!review && <>
@@ -86,7 +87,7 @@ export default function IssueLoanModal({ copy: initialCopy, bookId, bookTitle, i
           {reader && <Notice kind="info">Дата видачі: {formatDate(today)}. Фактично повернути до: <strong>{formatDate(actualDue)}</strong>.
             {actualDue !== requestedDue && ' Строк скорочено до завершення квитка.'}
           </Notice>}
-          {review && <p>Стан: {CONDITION[copy.condition]} {copy.defectDescription}. Підтверджуйте лише фактичну передачу книги. Сервер повторно перевірить доступність.</p>}
+          {review && <p>Стан: {CONDITION[copy.condition]} {copy.defectDescription}. Підтверджуйте лише фактичну передачу примірника. Сервер повторно перевірить доступність.</p>}
           <div className="modal__foot">
             {review && <Button onClick={() => setReview(false)}>Назад до редагування</Button>}
             <Button onClick={onClose}>Скасувати</Button>

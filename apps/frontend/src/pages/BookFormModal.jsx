@@ -72,13 +72,13 @@ export default function BookFormModal({ book, onClose, onSaved }) {
   const showGenericError = error && !isbnDuplicate && !possibleDuplicates && error.code !== 'VALIDATION_ERROR';
 
   return (
-    <Modal title={book ? 'Редагування книги' : 'Нова книга'} onClose={onClose} wide>
+    <Modal title={book ? 'Редагування видання' : 'Нове видання'} onClose={onClose} wide>
       <form onSubmit={onSubmit}>
         {showGenericError && <ErrorBox error={error} />}
         {error?.code === 'VALIDATION_ERROR' && <Notice kind="error">Перевірте виділені поля.</Notice>}
         {isbnDuplicate && (
           <Notice kind="error">
-            Книга з таким ISBN уже існує:{' '}
+            Видання з таким ISBN уже існує:{' '}
             <Link to={`/books/${isbnDuplicate.id}`} onClick={onClose}>{isbnDuplicate.title}</Link>.
             Відкрийте її й додайте примірник замість створення дубліката.
           </Notice>

@@ -46,12 +46,12 @@ const BookCell = ({ row }) => (
 const GroupCell = ({ row }) => (
   <>
     {row.readerCategory ? CATEGORY[row.readerCategory] : '—'}
-    <div className="field__hint">{row.className ?? 'Не зазначено'}</div>
+    <div className="field__hint">{row.readerCategory === 'employee' ? '—' : row.className ?? 'Не зазначено'}</div>
   </>
 );
 
 const loanColumns = [
-  ['Книга / примірник', (r) => <BookCell row={r} />],
+  ['Видання / примірник', (r) => <BookCell row={r} />],
   ['Читач', (r) => <ReaderCell reader={r.reader} />],
   ['Категорія / клас', (r) => <GroupCell row={r} />],
   ['Видано', (r) => formatDateTime(r.issuedAt)],
@@ -65,7 +65,7 @@ const REPORTS = {
   fund: {
     label: 'Стан фонду', filters: [],
     columns: [
-      ['Книга / примірник', (r) => <BookCell row={r} />],
+      ['Видання / примірник', (r) => <BookCell row={r} />],
       ['Стан', (r) => (
         <>{CONDITION[r.copy.condition]}{r.copy.defectDescription && <div className="field__hint">{r.copy.defectDescription}</div>}</>
       )],
@@ -80,7 +80,7 @@ const REPORTS = {
   'unresolved-losses': {
     label: 'Неврегульовані втрати', filters: ['category', 'class'],
     columns: [
-      ['Книга / примірник', (r) => <BookCell row={r} />],
+      ['Видання / примірник', (r) => <BookCell row={r} />],
       ['Читач', (r) => <ReaderCell reader={r.reader} />],
       ['Категорія / клас', (r) => <GroupCell row={r} />],
       ['Зафіксовано', (r) => formatDateTime(r.lossRecordedAt)],
@@ -101,7 +101,7 @@ const REPORTS = {
   'damaged-copies': {
     label: 'Пошкоджені примірники', filters: ['period'],
     columns: [
-      ['Книга / примірник', (r) => <BookCell row={r} />],
+      ['Видання / примірник', (r) => <BookCell row={r} />],
       ['Опис дефектів', (r) => r.defectDescription ?? '—'],
       ['Зафіксовано', (r) => formatDateTime(r.damageRecordedAt)],
       ['Архів', (r) => (r.isArchived ? <Badge>Архів</Badge> : '')],

@@ -48,7 +48,7 @@ export const CONDITION = {
 export const CATEGORY = { student: 'Учень', employee: 'Працівник' };
 
 export const AVAILABILITY_REASON = {
-  book_archived: 'книга в архіві',
+  book_archived: 'видання в архіві',
   copy_archived: 'примірник в архіві',
   lost: 'втрачений',
   temporarily_unavailable: 'тимчасово недоступний',

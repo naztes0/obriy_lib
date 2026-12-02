@@ -70,12 +70,12 @@ export class CatalogService {
   /** @param {string} bookId Ідентифікатор видання. @returns {Promise<object>} Видання з авторами й примірниками. */
   async getBook(bookId) {
     if (!/^[1-9][0-9]*$/.test(bookId)) {
-      throw new AppError(400, 'INVALID_BOOK_ID', 'Некоректний ідентифікатор книги.');
+      throw new AppError(400, 'INVALID_BOOK_ID', 'Некоректний ідентифікатор видання.');
     }
 
     const book = await this.repository.findBookById(bookId);
     if (!book) {
-      throw new AppError(404, 'BOOK_NOT_FOUND', 'Книгу не знайдено.');
+      throw new AppError(404, 'BOOK_NOT_FOUND', 'Видання не знайдено.');
     }
     return book;
   }
@@ -91,7 +91,7 @@ export class CatalogService {
         throw new AppError(
           409,
           'ISBN_ALREADY_EXISTS',
-          'Книга з таким ISBN уже існує. Відкрийте її та додайте примірник до наявного запису.',
+          'Видання з таким ISBN уже існує. Відкрийте його та додайте примірник до наявного запису.',
           { book: duplicate },
         );
       }
@@ -108,7 +108,7 @@ export class CatalogService {
       throw new AppError(
         409,
         'POSSIBLE_BOOK_DUPLICATE',
-        'Знайдено схоже видання без ISBN. Перевірте його або підтвердьте збереження окремої книги.',
+        'Знайдено схоже видання без ISBN. Перевірте його або підтвердьте збереження окремого видання.',
         {
           matches,
           confirmation: { field: 'confirmDuplicate', value: true },
@@ -131,7 +131,7 @@ export class CatalogService {
         throw new AppError(
           409,
           'ISBN_ALREADY_EXISTS',
-          'Книга з таким ISBN уже існує. Відкрийте її та додайте примірник до наявного запису.',
+          'Видання з таким ISBN уже існує. Відкрийте його та додайте примірник до наявного запису.',
           { book: duplicate },
         );
       }
@@ -146,7 +146,7 @@ export class CatalogService {
       throw new AppError(
         422,
         'BOOK_ARCHIVED',
-        'Архівну книгу не можна редагувати. Спочатку відновіть її.',
+        'Архівне видання не можна редагувати. Спочатку відновіть його.',
       );
     }
 
@@ -174,7 +174,7 @@ export class CatalogService {
         throw new AppError(
           409,
           'BOOK_STATE_CHANGED',
-          'Стан книги змінився. Оновіть сторінку та повторіть дію.',
+          'Стан видання змінився. Оновіть сторінку та повторіть дію.',
         );
       }
       return await this.getBook(bookId);
@@ -187,7 +187,7 @@ export class CatalogService {
         throw new AppError(
           409,
           'ISBN_ALREADY_EXISTS',
-          'Книга з таким ISBN уже існує. Відкрийте її та додайте примірник до наявного запису.',
+          'Видання з таким ISBN уже існує. Відкрийте його та додайте примірник до наявного запису.',
           { book: duplicate },
         );
       }

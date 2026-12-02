@@ -170,7 +170,7 @@ function validateFields(input, { partial, now }) {
   }
 
   if (Object.keys(errors).length > 0) {
-    throw new AppError(400, 'VALIDATION_ERROR', 'Перевірте заповнення книги.', { fields: errors });
+    throw new AppError(400, 'VALIDATION_ERROR', 'Перевірте заповнення видання.', { fields: errors });
   }
 
   return {
@@ -186,7 +186,7 @@ export function validateBookCreate(input, now = new Date()) {
 export function validateBookUpdate(input, now = new Date()) {
   const result = validateFields(input, { partial: true, now });
   if (Object.keys(result.values).length === 0) {
-    throw new AppError(400, 'EMPTY_UPDATE', 'Передайте хоча б одне поле книги для зміни.');
+    throw new AppError(400, 'EMPTY_UPDATE', 'Передайте хоча б одне поле видання для зміни.');
   }
   return result;
 }

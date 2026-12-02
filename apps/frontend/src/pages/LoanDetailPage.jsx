@@ -20,7 +20,7 @@ export default function LoanDetailPage() {
   const audit=useAsync(()=>api.get(`/api/v1/loans/${loanId}/audit`),[loanId,loan?.version,voided]);
   const auditView=<section><h2>Аудит виправлень</h2><ErrorBox error={audit.error} onRetry={audit.reload}/>{(audit.data??[]).map(e=><div className="card" key={e.id}>
     <strong>{EVENT_KIND[e.operation]}</strong> · {formatDateTime(e.occurredAt)} · {e.actor}<p>{e.reason}</p>
-    <p>Було: читач №{e.oldValue.reader_id}, примірник №{e.oldValue.copy_id}. {e.newValue.voided?'Видачу вилучено.':`Стало: читач №${e.newValue.reader_id}, примірник №${e.newValue.copy_id}.`}</p>
+    <p>Було: ID читача {e.oldValue.reader_id}, ID примірника {e.oldValue.copy_id}. {e.newValue.voided?'Видачу вилучено.':`Стало: ID читача ${e.newValue.reader_id}, ID примірника ${e.newValue.copy_id}.`}</p>
   </div>)}</section>;
   if (voided || (!loan && audit.data?.length>0)) return <><Notice kind="ok">Помилкову видачу вилучено з обліку. Аудит збережено.</Notice><Link to="/loans">До видач</Link>{auditView}</>;
   if (loading && !loan) return <Spinner />;
@@ -38,7 +38,7 @@ export default function LoanDetailPage() {
       <dt>Виконавець</dt><dd>{loan.issuedBy?.displayName ?? 'Не зазначено'}</dd>
       <dt>Повернути до</dt><dd>{formatDate(loan.currentDueDate)}</dd>
       <dt>Первинний строк</dt><dd>{formatDate(loan.initialDueDate)}</dd>
-      <dt>Клас при видачі</dt><dd>{loan.classNameAtIssue ?? 'Не зазначено'}</dd>
+      <dt>Клас при видачі</dt><dd>{loan.readerCategoryAtIssue === 'employee' ? 'Не застосовується' : loan.classNameAtIssue ?? 'Не зазначено'}</dd>
       <dt>Стан при видачі</dt><dd>{CONDITION[loan.issueCondition]} {loan.issueDefectDescription}</dd>
       {loan.extension && <><dt>Продовження</dt><dd>{formatDate(loan.extension.oldDueDate)} → {formatDate(loan.extension.newDueDate)} · {loan.extension.reason}</dd></>}
       {loan.returnedAt && <><dt>Повернуто</dt><dd>{formatDateTime(loan.returnedAt)} · {CONDITION[loan.returnCondition]} {loan.returnDefectDescription}</dd></>}
@@ -51,7 +51,7 @@ export default function LoanDetailPage() {
       <Button variant="danger" onClick={() => setModal('void')}>Вилучити помилкову видачу</Button>
     </div>}
     {modal === 'participants' && <CorrectParticipantsModal loan={loan} onClose={() => setModal(null)} onDone={() => { setModal(null); reload(); }} />}
-    {modal === 'void' && <ActionModal title="Вилучити помилкову видачу" description="Підтверджуйте лише якщо фактичної передачі книги не було. Видача зникне з боргів і підсумків; причина та попередні дані залишаться в аудиті. За наявності пов’язаних подій сервер відхилить дію." label="Причина" danger submitLabel="Передачі не було — вилучити"
+    {modal === 'void' && <ActionModal title="Вилучити помилкову видачу" description="Підтверджуйте лише якщо фактичної передачі примірника не було. Видача зникне з боргів і підсумків; причина та попередні дані залишаться в аудиті. За наявності пов’язаних подій сервер відхилить дію." label="Причина" danger submitLabel="Передачі не було — вилучити"
       run={(key,reason) => api.post(`/api/v1/loans/${loan.id}/void`, { version: loan.version, reason, confirm: true, confirmNoTransfer: true }, key)} onClose={() => setModal(null)} onDone={() => setVoided(true)} />}
   </>;
 }

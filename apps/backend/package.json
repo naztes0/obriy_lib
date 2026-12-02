@@ -7,10 +7,13 @@
     "dev": "node --env-file=../../.env --watch src/main.js",
     "start": "node --env-file=../../.env src/main.js",
     "db:migrate": "node --env-file=../../.env scripts/migrate.js",
+    "db:migrate:lab5": "node --env-file=../../.env scripts/migrate-lab5.js",
     "db:bootstrap": "node --env-file=../../.env scripts/bootstrap-manager.js",
     "db:import:validate": "node --env-file=../../.env scripts/import-data.js --validate-only",
     "db:import": "node --env-file=../../.env scripts/import-data.js",
-    "test:integration": "node --test test/loan-issue.integration.test.js",
+    "db:seed:lab5": "node --env-file=../../.env scripts/seed-lab5.js",
+    "test:functional:lab5": "node --env-file=../../.env scripts/check-lab5-api.js",
+    "test:integration": "node --env-file=../../.env --test test/loan-issue.integration.test.js",
     "test": "node --test"
   },
   "dependencies": {

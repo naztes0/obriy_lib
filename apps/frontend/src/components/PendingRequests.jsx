@@ -19,7 +19,7 @@ export default function PendingRequests() {
     {items.length > 0 && <Notice kind="warn">
       <strong>Є операції, результат яких ще не підтверджено.</strong> Після завершення запиту вони зникнуть. Якщо відповідь втрачено, перевірте результат тим самим запитом — новий запис не створюється.
       {items.map((item) => <p key={item.key}>
-        {item.path === '/api/v1/loans' ? `Видача примірника №${item.body.copyId}` : 'Облікова операція'} · {new Date(item.startedAt).toLocaleTimeString('uk-UA')}{' '}
+        {item.path === '/api/v1/loans' ? `Видача (ID примірника: ${item.body.copyId})` : 'Облікова операція'} · {new Date(item.startedAt).toLocaleTimeString('uk-UA')}{' '}
         <Button small busy={busy} onClick={async () => {
           setBusy(true); setError(null);
           try {

@@ -8,7 +8,7 @@ export const EVENT_KIND = {
   status_corrected:'Виправлення статусу',correct_participants:'Виправлення учасників',void_loan:'Вилучення помилкової видачі',
 };
 const labels = {condition:'стан',defectDescription:'дефекти',isLost:'втрачено',isArchived:'архів',isTemporarilyUnavailable:'тимчасово недоступний',
-  inventoryNumber:'інвентарний номер',bookId:'видання №',readerId:'читач №',copyId:'примірник №',reader_id:'читач №',copy_id:'примірник №',
+  inventoryNumber:'інвентарний номер',bookId:'ID видання',readerId:'ID читача',copyId:'ID примірника',reader_id:'ID читача',copy_id:'ID примірника',
   oldDueDate:'попередній строк',newDueDate:'новий строк',currentDueDate:'строк',status:'статус',settled:'врегульовано',responsibleReaderKnown:'читача встановлено'};
 export function eventValue(value) {
   if (!value) return '';

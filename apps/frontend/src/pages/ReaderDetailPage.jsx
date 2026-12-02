@@ -18,11 +18,11 @@ function LoanTable({ loans, onChanged, withActions }) {
   if (!loans.length) return <p className="row-muted">Записів немає.</p>;
   return (
     <table>
-      <thead><tr><th>Книга / примірник</th><th>Видано</th><th>Строк</th><th>Завершено</th><th>Статус</th>{withActions && <th>Дії</th>}</tr></thead>
+      <thead><tr><th>Видання / примірник</th><th>Видано</th><th>Строк</th><th>Завершено</th><th>Статус</th>{withActions && <th>Дії</th>}</tr></thead>
       <tbody>
         {loans.map((l) => (
           <tr key={l.id}>
-            <td><Link to={`/loans/${l.id}`}>{l.book.title} · №{l.id}</Link><div className="field__hint">інв. № {l.copy.inventoryNumber}</div></td>
+            <td><Link to={`/loans/${l.id}`}>{l.book.title} · видача №{l.id}</Link><div className="field__hint">інв. № {l.copy.inventoryNumber}</div></td>
             <td className="nowrap">{formatDateTime(l.issuedAt)}</td>
             <td className="nowrap">
               {formatDate(l.currentDueDate)}
@@ -85,14 +85,15 @@ export default function ReaderDetailPage() {
       <div className="profile-overview">
         <div className="profile-overview__avatar">{reader.fullName.split(/\s+/u).slice(0, 2).map((part) => part[0]).join('').toUpperCase()}</div>
         <div className="profile-fact"><span>Телефон</span><strong>{reader.phone}</strong></div>
-        <div className="profile-fact"><span>Квиток чинний до</span><strong>{formatDate(reader.ticketExpiresOn)}</strong></div>
-        <div className="profile-fact"><span>Поточні видачі</span><strong>{reader.currentLoans.length} {reader.currentLoans.length === 1 ? 'книга' : 'книги'}</strong></div>
+        {reader.category === 'student' && <div className="profile-fact"><span>Квиток чинний до</span><strong>{formatDate(reader.ticketExpiresOn)}</strong></div>}
+        {reader.category === 'employee' && reader.employmentEndedOn && <div className="profile-fact"><span>Робота в ліцеї до</span><strong>{formatDate(reader.employmentEndedOn)}</strong></div>}
+        <div className="profile-fact"><span>Незавершені видачі</span><strong>{reader.currentLoans.length}</strong></div>
         <div className="profile-fact"><span>Адреса</span><strong>{reader.address ?? 'Не вказано'}</strong></div>
       </div>
 
       <div className="detail-sections">
         <section className="section-panel">
-          <div className="section-panel__head"><div><span>Видачі</span><h2>Книги на руках</h2></div><Badge kind={reader.currentLoans.length ? 'info' : 'neutral'}>{reader.currentLoans.length}</Badge></div>
+          <div className="section-panel__head"><div><span>Видачі</span><h2>Незавершені видачі</h2></div><Badge kind={reader.currentLoans.length ? 'info' : 'neutral'}>{reader.currentLoans.length}</Badge></div>
           <LoanTable loans={reader.currentLoans} withActions onChanged={(m) => { setFlash(m); reload(); }} />
         </section>
 

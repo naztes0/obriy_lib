@@ -362,7 +362,7 @@ function normalizeReaders(records, errors) {
       }
       if (record.employment_ended_on) {
         errors.push(
-          issue(record._file, record._row, 'employment_ended_on', 'Поле доступне лише працівнику.'),
+          issue(record._file, record._row, 'employment_ended_on', 'Поле доступне лише працівнику ліцею.'),
         );
       }
     }
@@ -373,7 +373,7 @@ function normalizeReaders(records, errors) {
             record._file,
             record._row,
             'category',
-            'Працівник не має класу, строку або дати формування електронного квитка.',
+            'Працівник ліцею не має класу, строку або дати формування електронного квитка.',
           ),
         );
       }
@@ -503,7 +503,7 @@ function normalizeLoans(records, errors) {
       record.class_name_snapshot
     ) {
       errors.push(
-        issue(record._file, record._row, 'class_name_snapshot', 'Для працівника клас порожній.'),
+        issue(record._file, record._row, 'class_name_snapshot', 'Для працівника ліцею клас порожній.'),
       );
     }
     if (['issued', 'lost'].includes(record.status) && record.copy_source_id) {

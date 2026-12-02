@@ -44,7 +44,7 @@ export default function BooksPage() {
 
   return (
     <>
-      <PageHeader title="Каталог" actions={<Button variant="primary" onClick={() => setCreating(true)}>+ Нова книга</Button>} />
+      <PageHeader title="Каталог" actions={<Button variant="primary" onClick={() => setCreating(true)}>+ Нове видання</Button>} />
       <div className="toolbar">
         <Field label="Назва">{(id) => <input id={id} value={filters.title} onChange={set('title')} placeholder="Фрагмент назви" />}</Field>
         <Field label="Автор">{(id) => <input id={id} value={filters.author} onChange={set('author')} placeholder="Фрагмент імені" />}</Field>
@@ -63,7 +63,7 @@ export default function BooksPage() {
       {loading && !data ? (
         <Spinner />
       ) : data?.length === 0 ? (
-        <Empty>За цими умовами книг не знайдено.</Empty>
+        <Empty>За цими умовами видань не знайдено.</Empty>
       ) : (
         <table>
           <thead>

@@ -119,10 +119,10 @@ function validateValues(values, { creating }) {
     }
   } else if (values.category === 'employee') {
     if (values.classId !== null && values.classId !== undefined) {
-      errors.classId = 'Для працівника клас не вказується.';
+      errors.classId = 'Для працівника ліцею клас не вказується.';
     }
     if (values.ticketExpiresOn !== null && values.ticketExpiresOn !== undefined) {
-      errors.ticketExpiresOn = 'Для працівника строк квитка не вказується.';
+      errors.ticketExpiresOn = 'Для працівника ліцею строк квитка не вказується.';
     }
     result.classId = null;
     result.ticketExpiresOn = null;
