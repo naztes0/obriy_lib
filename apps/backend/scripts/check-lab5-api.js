@@ -60,10 +60,22 @@ try {
   const cookie = login.cookie;
   results.push('G01: вхід бібліотекаря → HTTP 200');
 
+  await check('F12a некоректний ID читача', 400, 'VALIDATION_ERROR',
+    { readerId: 'abc', copyId: '1' }, cookie, 'lab5-api-invalid-reader');
+  await check('F15b некоректний ID примірника', 400, 'VALIDATION_ERROR',
+    { readerId: '1', copyId: 'abc' }, cookie, 'lab5-api-invalid-copy');
+  await check('F31a некоректна версія читача', 400, 'VALIDATION_ERROR',
+    { readerId: '1', copyId: '1', readerVersion: 'abc', copyVersion: '1' },
+    cookie, 'lab5-api-invalid-reader-version');
+
   const ordinary = { readerId: '1', copyId: '1', readerVersion: '1', copyVersion: '1' };
   const created = await check('F02 базова видача', 201, null, ordinary, cookie, 'lab5-api-f02', 1);
   const repeated = await check('F33 повтор ключа', 201, null, ordinary, cookie, 'lab5-api-f02');
   assert.equal(repeated.json.data.id, created.json.data.id);
+  const eventsBeforeNewKey = Number((await pool.query('SELECT count(*)::int AS total FROM loan_status_events')).rows[0].total);
+  await check('F34 новий ключ для вже виданого примірника', 409, 'COPY_ALREADY_ON_LOAN',
+    ordinary, cookie, 'lab5-api-f34');
+  assert.equal(Number((await pool.query('SELECT count(*)::int AS total FROM loan_status_events')).rows[0].total), eventsBeforeNewKey);
 
   const eligibleCopy = { copyId: '2', copyVersion: '1' };
   for (const [name, readerId, code] of [
@@ -78,13 +90,13 @@ try {
     ['F13 примірник видано', '5', 'COPY_ALREADY_ON_LOAN'],
     ['F14 тимчасово недоступний', '4', 'COPY_TEMPORARILY_UNAVAILABLE'],
     ['F15 втрачений примірник', '6', 'COPY_LOST'],
-    ['F15 архівний примірник', '7', 'COPY_ARCHIVED'],
+    ['F15a архівний примірник', '7', 'COPY_ARCHIVED'],
     ['F20 пошкоджений примірник', '3', 'COPY_CONDITION_UNAVAILABLE'],
   ]) {
     await check(name, code === 'COPY_ALREADY_ON_LOAN' ? 409 : 422, code,
       { readerId: '2', readerVersion: '1', copyId, copyVersion: '1' }, cookie, `lab5-api-copy-${copyId}`);
   }
-  await check('F26 неіснуюча дата', 400, 'VALIDATION_ERROR',
+  await check('F26a неіснуюча дата через API', 400, 'VALIDATION_ERROR',
     { readerId: '2', copyId: '10', dueDate: '2026-02-29' }, cookie, 'lab5-api-invalid-date');
   await check('F29 застаріла версія читача', 409, 'VERSION_CONFLICT',
     { readerId: '2', copyId: '10', readerVersion: '99', copyVersion: '1' }, cookie, 'lab5-api-reader-version');

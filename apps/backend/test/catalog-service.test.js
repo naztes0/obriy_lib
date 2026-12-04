@@ -63,6 +63,21 @@ test('catalog returns a specific error when a book does not exist', async () => 
   );
 });
 
+test('catalog returns an edition with its copies for issue selection', async () => {
+  const expected = {
+    id: '4', title: 'Кобзар', isTextbook: false,
+    copies: [{ id: '8', inventoryNumber: 'OBR-1024', isAvailable: true, condition: 'good', version: '1' }],
+  };
+  const service = new CatalogService({
+    findBookById: async (bookId) => {
+      assert.equal(bookId, '4');
+      return expected;
+    },
+  });
+
+  assert.equal(await service.getBook('4'), expected);
+});
+
 test('catalog creates a validated book with a normalized ISBN', async () => {
   let created;
   const repository = {

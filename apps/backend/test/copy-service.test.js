@@ -73,12 +73,12 @@ test('condition change requires a reason and returns the current copy', async ()
 
   const copy = await service.changeCondition(
     '8',
-    { condition: 'damaged', defectDescription: 'Розірвано сторінки', reason: 'Огляд при поверненні' },
+    { condition: 'damaged', defectDescription: 'Розірвано сторінки', reason: 'Огляд перед видачею' },
     actor,
   );
 
   assert.equal(received.actorId, '7');
-  assert.equal(received.reason, 'Огляд при поверненні');
+  assert.equal(received.reason, 'Огляд перед видачею');
   assert.equal(copy.isAvailable, false);
 });
 

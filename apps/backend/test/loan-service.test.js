@@ -4,6 +4,27 @@ import { LoanService } from '../src/modules/loans/loan-service.js';
 
 const actor = { id: '1', role: 'manager' };
 
+test('loan lookup returns the current loan', async () => {
+  const expected = { id: '20', status: 'issued', copy: { id: '8' } };
+  const service = new LoanService({
+    findById: async (loanId) => {
+      assert.equal(loanId, '20');
+      return expected;
+    },
+  });
+
+  assert.equal(await service.getLoan('20'), expected);
+});
+
+test('loan lookup reports a missing loan', async () => {
+  const service = new LoanService({ findById: async () => null });
+
+  await assert.rejects(
+    service.getLoan('999'),
+    (error) => error.code === 'LOAN_NOT_FOUND' && error.status === 404,
+  );
+});
+
 test('loan issue calculates the thirtieth calendar day and passes idempotency data', async () => {
   let received;
   const repository = {

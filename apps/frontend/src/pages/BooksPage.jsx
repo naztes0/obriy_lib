@@ -63,7 +63,7 @@ export default function BooksPage() {
       {loading && !data ? (
         <Spinner />
       ) : data?.length === 0 ? (
-        <Empty>За цими умовами видань не знайдено.</Empty>
+        <Empty>За цими умовами видань не знайдено. Спробуйте змінити або очистити фільтри.</Empty>
       ) : (
         <table>
           <thead>

@@ -13,6 +13,8 @@
     "db:import": "node --env-file=../../.env scripts/import-data.js",
     "db:seed:lab5": "node --env-file=../../.env scripts/seed-lab5.js",
     "test:functional:lab5": "node --env-file=../../.env scripts/check-lab5-api.js",
+    "test:functional:other:lab5": "node --env-file=../../.env scripts/check-lab5-other-functions.js",
+    "test:fault-proxy:lab5": "node scripts/lab5-fault-proxy.js",
     "test:integration": "node --env-file=../../.env --test test/loan-issue.integration.test.js",
     "test": "node --test"
   },
