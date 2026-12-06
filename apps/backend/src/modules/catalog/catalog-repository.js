@@ -285,6 +285,10 @@ export class CatalogRepository {
     const copiesResult = await this.pool.query(
       `SELECT bc.id, bc.inventory_number, bc.condition, bc.defect_description,
               bc.is_temporarily_unavailable, bc.is_lost, bc.archived_at, bc.version,
+              active_loan.id AS active_loan_id, active_loan.reader_id,
+              active_loan.status AS active_loan_status,
+              active_loan.full_name AS reader_full_name,
+              active_loan.ticket_number AS reader_ticket_number,
               ARRAY_REMOVE(ARRAY[
                 CASE WHEN b.archived_at IS NOT NULL THEN 'book_archived' END,
                 CASE WHEN bc.archived_at IS NOT NULL THEN 'copy_archived' END,
@@ -299,6 +303,14 @@ export class CatalogRepository {
               ]::text[], NULL) AS availability_reasons
        FROM book_copies bc
        JOIN books b ON b.id = bc.book_id
+       LEFT JOIN LATERAL (
+         SELECT l.id, l.reader_id, l.status, rpd.full_name, rpd.ticket_number
+         FROM loans l
+         LEFT JOIN reader_personal_data rpd ON rpd.reader_id = l.reader_id
+         WHERE l.copy_id = bc.id AND l.status IN ('issued', 'lost')
+         ORDER BY l.issued_at DESC, l.id DESC
+         LIMIT 1
+       ) active_loan ON true
        WHERE bc.book_id = $1
        ORDER BY lower(bc.inventory_number), bc.id`,
       [bookId],
@@ -314,6 +326,15 @@ export class CatalogRepository {
       isArchived: copy.archived_at !== null,
       isAvailable: copy.availability_reasons.length === 0,
       availabilityReasons: copy.availability_reasons,
+      currentLoan: copy.active_loan_id === null ? null : {
+        id: String(copy.active_loan_id),
+        status: copy.active_loan_status,
+        reader: {
+          id: String(copy.reader_id),
+          fullName: copy.reader_full_name,
+          ticketNumber: copy.reader_ticket_number,
+        },
+      },
       version: String(copy.version),
     }));
 

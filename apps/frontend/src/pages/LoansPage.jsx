@@ -57,7 +57,6 @@ export default function LoansPage() {
                   <td>{loanId ? <Link to={`/loans/${loanId}`}>{row.book?.title} · №{loanId}</Link> : row.book?.title}<div className="field__hint">інв. № {row.copy?.inventoryNumber}</div></td>
                   <td>
                     {reader ? <Link to={`/readers/${reader.id}`}>{reader.fullName ?? `Читач №${reader.id} — картку видалено`}</Link> : <Badge kind="warn">без відповідального читача</Badge>}
-                    {reader?.ticketNumber && <div className="field__hint">{reader.ticketNumber}</div>}
                   </td>
                   <td className="nowrap">{formatDateTime(row.issuedAt ?? row.lossRecordedAt)}</td>
                   <td className="nowrap">
@@ -65,7 +64,7 @@ export default function LoansPage() {
                     {row.overdueDays > 0 && <div><Badge kind="danger">+{row.overdueDays} дн.</Badge></div>}
                   </td>
                   <td>{status ? <LoanStatusBadge status={status} /> : '—'}</td>
-                  <td>{loanId && <LoanActions loan={{ id: loanId, status }} onChanged={(m) => { setFlash(m); reload(); }} />}</td>
+                  <td>{loanId && <LoanActions loan={{ id: loanId, status }} onChanged={(m) => { setFlash(m); reload(); }} compact />}</td>
                 </tr>
               );
             })}

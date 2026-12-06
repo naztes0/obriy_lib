@@ -169,14 +169,18 @@ export default function ReportsPage() {
   const config = REPORTS[type];
   const classes = useAsync(() => api.get('/api/v1/school-classes', { status: 'all' }), []);
 
-  const { data, meta, error, loading, reload } = useAsync(() => {
+  const { data: loadedReport, error, loading, reload } = useAsync(async () => {
     const query = { page, pageSize: 25 };
     if (config.filters.includes('period')) Object.assign(query, { dateFrom: filters.dateFrom, dateTo: filters.dateTo });
     if (config.filters.includes('category')) query.category = filters.category;
     if (config.filters.includes('class')) query.className = filters.className;
     if (config.filters.includes('blockStatus')) query.blockStatus = filters.blockStatus;
-    return api.get(`/api/v1/reports/${type}`, query);
+    const result = await api.get(`/api/v1/reports/${type}`, query);
+    return { data: { type, rows: result.data, meta: result.meta } };
   }, [type, page, filters]);
+  const currentReport = loadedReport?.type === type ? loadedReport : null;
+  const data = currentReport?.rows;
+  const meta = currentReport?.meta;
 
   const setFilter = (name) => (e) => { setPage(1); setFilters((f) => ({ ...f, [name]: e.target.value })); };
   const fieldErrors = error?.fields ?? {};

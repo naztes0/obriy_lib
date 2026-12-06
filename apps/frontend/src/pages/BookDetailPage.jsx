@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { EllipsisVertical } from 'lucide-react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import api from '../api/client.js';
 import { useAuth } from '../auth/AuthContext.jsx';
@@ -153,6 +154,17 @@ export default function BookDetailPage() {
                     <Badge key={r} kind={r === 'lost' || r === 'damaged' ? 'danger' : 'warn'}>{AVAILABILITY_REASON[r] ?? r}</Badge>
                   ))
                 )}
+                {copy.currentLoan && (
+                  <div className="field__hint">
+                    {copy.currentLoan.status === 'lost' ? 'Відповідальний читач: ' : 'У читача: '}
+                    <Link to={`/readers/${copy.currentLoan.reader.id}`}>
+                      {copy.currentLoan.reader.fullName ?? `Читач №${copy.currentLoan.reader.id}`}
+                    </Link>
+                    {copy.currentLoan.reader.ticketNumber && ` · ${copy.currentLoan.reader.ticketNumber}`}
+                    {' · '}
+                    <Link to={`/loans/${copy.currentLoan.id}`}>Видача №{copy.currentLoan.id}</Link>
+                  </div>
+                )}
               </td>
               <td>
                 <div className="actions">
@@ -166,7 +178,9 @@ export default function BookDetailPage() {
                       else setOpenCopyMenuId((current) => current === copy.id ? null : current);
                     }}
                   >
-                    <summary className="btn btn--small">Ще ···</summary>
+                    <summary className="btn btn--small copy-actions-menu__trigger" aria-label={`Інші дії з примірником ${copy.inventoryNumber}`} title="Інші дії">
+                      <EllipsisVertical size={18} aria-hidden="true" />
+                    </summary>
                     <div className="copy-actions-menu__panel" onClick={(event) => {
                       if (event.target.closest?.('button')) setOpenCopyMenuId(null);
                     }}>

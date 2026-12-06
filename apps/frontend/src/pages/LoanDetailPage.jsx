@@ -18,7 +18,7 @@ export default function LoanDetailPage() {
   const [voided, setVoided] = useState(false);
   const { data: loan, loading, error, reload } = useAsync(() => api.get(`/api/v1/loans/${loanId}`), [loanId]);
   const audit=useAsync(()=>api.get(`/api/v1/loans/${loanId}/audit`),[loanId,loan?.version,voided]);
-  const auditView=<section><h2>Аудит виправлень</h2><ErrorBox error={audit.error} onRetry={audit.reload}/>{(audit.data??[]).map(e=><div className="card" key={e.id}>
+  const auditView=<section className="loan-audit"><h2>Аудит виправлень</h2><ErrorBox error={audit.error} onRetry={audit.reload}/>{(audit.data??[]).map(e=><div className="card" key={e.id}>
     <strong>{EVENT_KIND[e.operation]}</strong> · {formatDateTime(e.occurredAt)} · {e.actor}<p>{e.reason}</p>
     <p>Було: ID читача {e.oldValue.reader_id}, ID примірника {e.oldValue.copy_id}. {e.newValue.voided?'Видачу вилучено.':`Стало: ID читача ${e.newValue.reader_id}, ID примірника ${e.newValue.copy_id}.`}</p>
   </div>)}</section>;
@@ -44,12 +44,14 @@ export default function LoanDetailPage() {
       {loan.returnedAt && <><dt>Повернуто</dt><dd>{formatDateTime(loan.returnedAt)} · {CONDITION[loan.returnCondition]} {loan.returnDefectDescription}</dd></>}
       {loan.compensatedAt && <><dt>Відшкодовано</dt><dd>{formatDateTime(loan.compensatedAt)}</dd></>}
     </dl></div>
-    <LoanActions loan={loan} onChanged={reload} />
+    <div className="loan-detail-actions">
+      <LoanActions loan={loan} onChanged={reload} />
+      {isManager && loan.status === 'issued' && <div className="actions">
+        <Button onClick={() => setModal('participants')}>Виправити учасників</Button>
+        <Button variant="danger" onClick={() => setModal('void')}>Вилучити помилкову видачу</Button>
+      </div>}
+    </div>
     {auditView}
-    {isManager && loan.status === 'issued' && <div className="actions">
-      <Button onClick={() => setModal('participants')}>Виправити учасників</Button>
-      <Button variant="danger" onClick={() => setModal('void')}>Вилучити помилкову видачу</Button>
-    </div>}
     {modal === 'participants' && <CorrectParticipantsModal loan={loan} onClose={() => setModal(null)} onDone={() => { setModal(null); reload(); }} />}
     {modal === 'void' && <ActionModal title="Вилучити помилкову видачу" description="Підтверджуйте лише якщо фактичної передачі примірника не було. Видача зникне з боргів і підсумків; причина та попередні дані залишаться в аудиті. За наявності пов’язаних подій сервер відхилить дію." label="Причина" danger submitLabel="Передачі не було — вилучити"
       run={(key,reason) => api.post(`/api/v1/loans/${loan.id}/void`, { version: loan.version, reason, confirm: true, confirmNoTransfer: true }, key)} onClose={() => setModal(null)} onDone={() => setVoided(true)} />}

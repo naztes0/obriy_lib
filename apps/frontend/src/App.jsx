@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './auth/AuthContext.jsx';
 import Layout from './components/Layout.jsx';
 import { Spinner } from './components/ui.jsx';
@@ -20,9 +20,8 @@ import ReadersPage from './pages/ReadersPage.jsx';
 
 function RequireAuth({ managerOnly = false, children }) {
   const { staff, loading, isManager } = useAuth();
-  const location = useLocation();
   if (loading) return <Spinner />;
-  if (!staff) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  if (!staff) return <Navigate to="/login" replace />;
   if (managerOnly && !isManager) {
     return <div className="content"><div className="alert alert--error">Недостатньо прав для цієї дії.</div></div>;
   }

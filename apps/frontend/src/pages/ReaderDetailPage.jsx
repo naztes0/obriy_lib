@@ -30,7 +30,7 @@ function LoanTable({ loans, onChanged, withActions }) {
             </td>
             <td className="nowrap">{formatDateTime(l.returnedAt ?? l.compensatedAt)}</td>
             <td><LoanStatusBadge status={l.status} /></td>
-            {withActions && <td><LoanActions loan={l} onChanged={onChanged} /></td>}
+            {withActions && <td><LoanActions loan={l} onChanged={onChanged} compact /></td>}
           </tr>
         ))}
       </tbody>

@@ -410,6 +410,7 @@ kbd { padding: 2px 5px; border: 1px solid #d7dfdd; border-radius: 5px; backgroun
 tr:has(.copy-actions-menu[open]), td:has(.copy-actions-menu[open]) { position: relative; z-index: 40; }
 .copy-actions-menu > summary { list-style: none; cursor: pointer; }
 .copy-actions-menu > summary::-webkit-details-marker { display: none; }
+.copy-actions-menu__trigger { width: 32px; padding: 0; }
 .copy-actions-menu__panel { position: absolute; z-index: 60; isolation: isolate; right: 0; bottom: calc(100% + 6px); display: grid; gap: 6px; width: max-content; min-width: 220px; max-width: 290px; max-height: min(420px,calc(100vh - 120px)); overflow-y: auto; overscroll-behavior: contain; padding: 8px; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--surface); box-shadow: 0 18px 40px rgba(16,36,32,.28); scrollbar-width: thin; }
 .copy-actions-menu__panel:focus-within { outline: 2px solid color-mix(in srgb,var(--primary) 45%,transparent); outline-offset: 2px; }
 .copy-actions-menu:is(:last-child) { z-index: 11; }
@@ -419,6 +420,10 @@ tr:has(.copy-actions-menu[open]), td:has(.copy-actions-menu[open]) { position: r
 .command-menu__results button small { overflow: hidden; color: var(--muted); font-size: 12px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
 .section-panel__body, .section-panel > p { margin: 0; padding: 18px 20px; }
 .section-panel .toolbar + p, .section-panel .toolbar + .row-muted { margin: 0; padding: 16px 20px; }
+.loan-detail-actions { display: grid; justify-items: start; gap: 12px; margin: 6px 0 28px; }
+.loan-audit > h2 { margin: 0 0 16px; }
+.reader-history__results { padding: 18px 20px 20px; }
+.reader-history__results > .card { margin-bottom: 14px; }
 [data-theme="dark"] .author-suggestions, [data-theme="dark"] .copy-actions-menu__panel, [data-theme="dark"] .reader-picker__dropdown, [data-theme="dark"] .entity-picker__dropdown { border-color: #3a4945; background: #151d1c; }
 [data-theme="dark"] .entity-picker__selected { border-color: #3a4945; background: #111817; color: #edf4f2; }
 [data-theme="dark"] .entity-picker__selected--chosen { background: #17332f; }

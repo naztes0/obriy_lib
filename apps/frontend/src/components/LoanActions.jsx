@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { EllipsisVertical } from 'lucide-react';
 import api from '../api/client.js';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { useAsync, useSubmit } from '../lib/hooks.js';
@@ -225,22 +226,36 @@ export function ManagerLoanTools({ loanId, onChanged }) {
   );
 }
 
-export default function LoanActions({ loan, onChanged }) {
+export default function LoanActions({ loan, onChanged, compact = false }) {
   const { isManager } = useAuth();
   const [action, setAction] = useState(null);
   const close = () => setAction(null);
   const done = (message) => { close(); onChanged(message); };
   const open = loan.status === 'issued';
   const lost = loan.status === 'lost';
+  const secondaryActions = [
+    open && <Button key="extend" small onClick={() => setAction('extend')}>Продовжити</Button>,
+    open && <Button key="loss" small variant="danger" onClick={() => setAction('loss')}>Втрачено</Button>,
+    lost && isManager && <Button key="compensate" small onClick={() => setAction('compensate')}>Відшкодовано</Button>,
+    isManager && <Button key="correct" small onClick={() => setAction('correct')}>Виправити статус</Button>,
+  ].filter(Boolean);
 
   return (
     <>
       <div className="actions">
         {(open || lost) && <Button small variant="primary" onClick={() => setAction('return')}>Повернення</Button>}
-        {open && <Button small onClick={() => setAction('extend')}>Продовжити</Button>}
-        {open && <Button small variant="danger" onClick={() => setAction('loss')}>Втрачено</Button>}
-        {lost && isManager && <Button small onClick={() => setAction('compensate')}>Відшкодовано</Button>}
-        {isManager && <Button small onClick={() => setAction('correct')}>Виправити статус</Button>}
+        {compact && secondaryActions.length > 0 ? (
+          <details className="copy-actions-menu">
+            <summary className="btn btn--small copy-actions-menu__trigger" aria-label={`Інші дії з видачею №${loan.id}`} title="Інші дії">
+              <EllipsisVertical size={18} aria-hidden="true" />
+            </summary>
+            <div className="copy-actions-menu__panel" onClick={(event) => {
+              event.currentTarget.closest('details').open = false;
+            }}>
+              {secondaryActions}
+            </div>
+          </details>
+        ) : !compact && secondaryActions}
       </div>
       {action === 'return' && <WithLoan loanId={loan.id} title="Повернення примірника" onClose={close}>{(l) => <ReturnForm loan={l} onClose={close} onDone={done} />}</WithLoan>}
       {action === 'extend' && <WithLoan loanId={loan.id} title="Продовження строку" onClose={close}>{(l) => <ExtendForm loan={l} onClose={close} onDone={done} />}</WithLoan>}
